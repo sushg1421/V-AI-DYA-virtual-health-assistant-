@@ -1,7 +1,7 @@
 import random
 import time
 from functools import lru_cache
-from data.symptom_database import SYMPTOM_DATABASE, HEALTH_RESPONSES
+from data.symptom_database import SYMPTOM_DATABASE, HEALTH_RESPONSES, KANNADA_RESPONSES
 from utils.language_handler import LanguageHandler
 
 class HealthAssistant:
@@ -38,19 +38,41 @@ class HealthAssistant:
             # Detect if input is in a different language and translate if needed
             detected_lang = self.language_handler.detect_language(user_input)
             
-            # Use cached translation for better performance
+            # Translate to English for processing if needed
             if detected_lang != 'en':
-                english_input = self._get_cached_translation(user_input, detected_lang, 'en')
+                english_input = self.language_handler.translate_text(user_input, detected_lang, 'en')
             else:
                 english_input = user_input
             
             # Analyze input and generate response
             response = self._analyze_and_respond(english_input.lower(), user_input)
             
-            # Use cached translation for response
-            if language != 'en':
-                translated_response = self._get_cached_translation(response, 'en', language)
-                return translated_response
+            # Always translate response to target language if not English
+            if language != 'en' and language in self.language_handler.supported_languages:
+                try:
+                    # Special handling for Kannada
+                    if language == 'kn':
+                        # Try translation first
+                        translated_response = self.language_handler.translate_text(response, 'en', 'kn')
+                        if translated_response and translated_response.strip() and translated_response != response:
+                            return translated_response
+                        else:
+                            # Use fallback Kannada responses
+                            response_type = 'greeting' if any(greeting in response.lower() for greeting in ['hello', 'hi', 'greetings']) else 'general_health'
+                            return self._get_kannada_fallback_response(response_type)
+                    else:
+                        # Handle other languages
+                        translated_response = self.language_handler.translate_text(response, 'en', language)
+                        if translated_response and translated_response.strip() and translated_response != response:
+                            return translated_response
+                        else:
+                            return f"[Response in English] {response}"
+                except Exception as e:
+                    # For Kannada, use fallback instead of error message
+                    if language == 'kn':
+                        return self._get_kannada_fallback_response('general_health')
+                    else:
+                        return f"[Translation error - showing in English] {response}"
             
             return response
             
@@ -129,7 +151,7 @@ class HealthAssistant:
         return None
     
     def _get_greeting_response(self):
-        """Generate greeting response"""
+        """Generate greeting response with Kannada fallback"""
         greetings = [
             "Hello! I'm V-AI-DYA, your virtual health assistant. How can I help you with your health concerns today?",
             "Hi there! I'm here to assist you with health-related questions and information. What would you like to know?",
@@ -204,6 +226,13 @@ class HealthAssistant:
         )
         
         return response + disclaimer
+    
+    def _get_kannada_fallback_response(self, response_type='general_health'):
+        """Get fallback Kannada response when translation fails"""
+        if response_type == 'greeting':
+            return random.choice(KANNADA_RESPONSES['greeting']) + ' ' + KANNADA_RESPONSES['disclaimer']
+        else:
+            return random.choice(KANNADA_RESPONSES['general_health']) + ' ' + KANNADA_RESPONSES['disclaimer']
     
     def get_health_tips(self, category="general"):
         """Get health tips by category"""

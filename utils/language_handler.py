@@ -29,8 +29,10 @@ class LanguageHandler:
     def _setup_translator(self):
         """Setup translator with optimized settings"""
         try:
-            # Pre-warm translator connection
-            self.translator.translate('test', dest='en')
+            # Pre-warm translator connection - use synchronous method
+            test_result = self.translator.translate('test', dest='en')
+            if hasattr(test_result, 'text'):
+                pass  # Connection working
         except:
             pass  # Ignore connection errors during setup
         
@@ -56,7 +58,7 @@ class LanguageHandler:
     
     @lru_cache(maxsize=100)
     def detect_language(self, text):
-        """Cached language detection for better performance"""
+        """Enhanced Kannada language detection"""
         try:
             if not text or not text.strip() or len(text.strip()) < 3:
                 return 'en'  # Default to English for empty/short input
@@ -65,14 +67,40 @@ class LanguageHandler:
             if text.isascii() and all(ord(c) < 128 for c in text[:50]):
                 return 'en'
             
+            # Enhanced Kannada detection by checking character ranges
+            kannada_chars = 0
+            devanagari_chars = 0
+            tamil_chars = 0
+            total_chars = len([c for c in text if c.isalpha()])
+            
+            for char in text:
+                # Kannada Unicode range: 0C80-0CFF
+                if '\u0C80' <= char <= '\u0CFF':
+                    kannada_chars += 1
+                # Devanagari Unicode range: 0900-097F (Hindi)
+                elif '\u0900' <= char <= '\u097F':
+                    devanagari_chars += 1
+                # Tamil Unicode range: 0B80-0BFF
+                elif '\u0B80' <= char <= '\u0BFF':
+                    tamil_chars += 1
+            
+            if total_chars > 0:
+                if kannada_chars / total_chars > 0.3:
+                    return 'kn'
+                elif devanagari_chars / total_chars > 0.3:
+                    return 'hi'
+                elif tamil_chars / total_chars > 0.3:
+                    return 'ta'
+            
+            # Fallback to langdetect
             detected = detect(text)
             
-            # Fast mapping to supported languages
+            # Enhanced mapping to supported languages
             language_map = {
                 'hi': 'hi', 'hi-in': 'hi', 'hi-latn': 'hi',
-                'kn': 'kn', 'kn-in': 'kn',
-                'ta': 'ta', 'ta-in': 'ta',
-                'en': 'en'
+                'kn': 'kn', 'kn-in': 'kn', 'kannada': 'kn',
+                'ta': 'ta', 'ta-in': 'ta', 'tamil': 'ta',
+                'en': 'en', 'english': 'en'
             }
             
             return language_map.get(detected.lower(), 'en')
