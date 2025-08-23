@@ -15,7 +15,7 @@ import time
 # Page configuration
 st.set_page_config(
     page_title="V-AI-DYA - Virtual Health Assistant",
-    page_icon="🏥",
+    page_icon="🩺",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -42,15 +42,202 @@ for component_name, component in components.items():
     if component_name not in st.session_state:
         st.session_state[component_name] = component
 
+def add_custom_css():
+    """Add custom CSS for enhanced styling"""
+    st.markdown("""
+    <style>
+    /* Custom CSS for V-AI-DYA */
+    .main > div {
+        padding-top: 2rem;
+    }
+    
+    .stApp {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .main .block-container {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 2rem 3rem;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        margin: 1rem;
+    }
+    
+    /* Header styling */
+    .header-container {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        text-align: center;
+        color: white;
+        box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+    }
+    
+    .logo {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    .title {
+        font-size: 3rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+    }
+    
+    .tagline {
+        font-size: 1rem;
+        font-style: italic;
+        opacity: 0.8;
+    }
+    
+    /* Language selector styling */
+    .language-selector {
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    /* Tab styling */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+    }
+    
+    .stTabs [data-baseweb="tab"] {
+        height: 50px;
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        border-radius: 10px;
+        color: #333;
+        font-weight: bold;
+        border: none;
+    }
+    
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4);
+    }
+    
+    /* Button styling */
+    .stButton > button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        padding: 0.75rem 2rem;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .stButton > button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    
+    /* Sidebar styling */
+    .css-1d391kg {
+        background: linear-gradient(180deg, #ffecd2 0%, #fcb69f 100%);
+    }
+    
+    /* Card styling */
+    .info-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin: 1rem 0;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        border-left: 4px solid #667eea;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .main .block-container {
+            padding: 1rem;
+            margin: 0.5rem;
+        }
+        
+        .logo {
+            font-size: 3rem;
+        }
+        
+        .title {
+            font-size: 2rem;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+        }
+    }
+    
+    /* Loading animation */
+    .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(102, 126, 234, 0.3);
+        border-radius: 50%;
+        border-top-color: #667eea;
+        animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Health tips styling */
+    .health-tip {
+        background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        margin: 0.5rem 0;
+        color: white;
+        text-align: center;
+        font-weight: 500;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
 def main():
-    st.title("🏥 V-AI-DYA")
-    st.subheader("Virtual Artificial Intelligence Doctor for Your Assistance")
-    st.caption("*Healing with Intelligence and Caring with Heart*")
+    add_custom_css()
     
-    # Prominent language selection at top
-    st.markdown("### 🌐 Select Language / भाषा चुनें / ಭಾಷೆಯನ್ನು ಆರಿಸಿ / மொழியை தேர்ந்தெடுக்கவும்")
+    # Creative header with new logo
+    st.markdown("""
+    <div class="header-container">
+        <div class="logo">🩺💙🤖</div>
+        <div class="title">V-AI-DYA</div>
+        <div class="subtitle">Virtual Artificial Intelligence Doctor for Your Assistance</div>
+        <div class="tagline">✨ Healing with Intelligence and Caring with Heart ✨</div>
+    </div>
+    """, unsafe_allow_html=True)
     
-    # Language selection with flags and improved UI
+    # Creative language selection with enhanced styling
+    st.markdown("""
+    <div class="language-selector">
+        <h3 style="text-align: center; color: #333; margin-bottom: 1rem;">
+            🌐 Select Language / भाषा चुनें / ಭಾಷೆಯನ್ನು ಆರಿಸಿ / மொழியை தேர்ந்தெடுக்கவும்
+        </h3>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Language selection with enhanced UI
     language_options = {
         'en': '🇬🇧 English',
         'hi': '🇮🇳 हिंदी (Hindi)',
@@ -58,11 +245,12 @@ def main():
         'ta': '🇮🇳 தமிழ் (Tamil)'
     }
     
-    col1, col2, col3 = st.columns([2, 1, 1])
+    # Responsive columns
+    col1, col2, col3, col4 = st.columns([3, 2, 2, 1])
     
     with col1:
         selected_language = st.selectbox(
-            "Language:",
+            "🗣️ Choose Your Language:",
             options=list(language_options.keys()),
             format_func=lambda x: language_options[x],
             index=list(language_options.keys()).index(st.session_state.current_language),
@@ -70,14 +258,19 @@ def main():
         )
     
     with col2:
-        if st.button("🔄 Apply Language", type="secondary"):
+        if st.button("🔄 Apply Language", type="secondary", key="apply_lang"):
             if selected_language != st.session_state.current_language:
                 st.session_state.current_language = selected_language
-                st.success(f"Language changed to {language_options[selected_language]}")
+                st.success(f"✅ Language changed to {language_options[selected_language]}")
                 st.rerun()
     
     with col3:
-        st.metric("Current", language_options[st.session_state.current_language].split(' ')[1])
+        st.info(f"🎯 **Current**: {language_options[st.session_state.current_language].split(' ')[1]}")
+    
+    with col4:
+        # Quick language flags
+        lang_flags = {'en': '🇬🇧', 'hi': '🇮🇳', 'kn': '🇮🇳', 'ta': '🇮🇳'}
+        st.markdown(f"<div style='text-align: center; font-size: 2rem;'>{lang_flags[st.session_state.current_language]}</div>", unsafe_allow_html=True)
     
     # Auto-change language when selection changes
     if selected_language != st.session_state.current_language:
@@ -86,34 +279,57 @@ def main():
     
     st.divider()
     
-    # Sidebar for other settings
+    # Enhanced sidebar with creative styling
     with st.sidebar:
-        st.header("⚙️ Settings")
+        st.markdown("""
+        <div style="
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+        ">
+            <h2 style="color: white; margin: 0;">⚙️ Settings Panel</h2>
+        </div>
+        """, unsafe_allow_html=True)
         
-        # Quick language switcher
-        st.subheader("🌍 Quick Language Switch")
+        # Enhanced quick language switcher with card style
+        st.markdown("""
+        <div class="info-card">
+            <h4 style="text-align: center; color: #667eea;">🌍 Quick Language Switch</h4>
+        </div>
+        """, unsafe_allow_html=True)
+        
         lang_buttons_col1, lang_buttons_col2 = st.columns(2)
         
         with lang_buttons_col1:
-            if st.button("🇬🇧 EN", key="quick_en"):
+            if st.button("🇬🇧 EN", key="quick_en", use_container_width=True):
                 st.session_state.current_language = 'en'
+                st.balloons()
                 st.rerun()
-            if st.button("🇮🇳 हिं", key="quick_hi"):
+            if st.button("🇮🇳 हिं", key="quick_hi", use_container_width=True):
                 st.session_state.current_language = 'hi'
+                st.balloons()
                 st.rerun()
                 
         with lang_buttons_col2:
-            if st.button("🇮🇳 ಕನ್", key="quick_kn"):
+            if st.button("🇮🇳 ಕನ್", key="quick_kn", use_container_width=True):
                 st.session_state.current_language = 'kn'
+                st.balloons()
                 st.rerun()
-            if st.button("🇮🇳 தமி", key="quick_ta"):
+            if st.button("🇮🇳 தமி", key="quick_ta", use_container_width=True):
                 st.session_state.current_language = 'ta'
+                st.balloons()
                 st.rerun()
         
         st.divider()
         
-        # Language detection settings
-        st.subheader("🔍 Language Detection")
+        # Enhanced language detection settings
+        st.markdown("""
+        <div class="info-card">
+            <h4 style="text-align: center; color: #667eea;">🔍 Smart Language Detection</h4>
+        </div>
+        """, unsafe_allow_html=True)
         auto_detect = st.checkbox(
             "Auto-detect input language" if st.session_state.current_language == 'en' 
             else "इनपुट भाषा का स्वतः पता लगाएं" if st.session_state.current_language == 'hi'
@@ -123,8 +339,12 @@ def main():
             key="auto_detect_lang"
         )
         
-        # Audio settings
-        st.subheader("🔊 Audio Settings")
+        # Enhanced audio settings
+        st.markdown("""
+        <div class="info-card">
+            <h4 style="text-align: center; color: #667eea;">🔊 Audio Controls</h4>
+        </div>
+        """, unsafe_allow_html=True)
         audio_speed = st.slider(
             "Speech Speed" if st.session_state.current_language == 'en'
             else "वाणी गति" if st.session_state.current_language == 'hi'
@@ -161,17 +381,32 @@ def main():
             st.success(success_messages.get(st.session_state.current_language, success_messages['en']))
             st.rerun()
     
-    # Medical disclaimer
+    # Enhanced medical disclaimer with creative styling
     current_lang = st.session_state.current_language
     disclaimer_text = MEDICAL_DISCLAIMERS.get(current_lang, MEDICAL_DISCLAIMERS['en'])
     
-    with st.expander("⚠️ Important Medical Disclaimer / चिकित्सा अस्वीकरण / ವೈದ್ಯಕೀಯ ನಿರಾಕರಣೆ"):
-        st.warning(disclaimer_text)
+    st.markdown("""
+    <div style="
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        padding: 1rem;
+        border-radius: 15px;
+        margin: 1rem 0;
+        border-left: 5px solid #ff6b6b;
+    ">
+        <details>
+            <summary style="cursor: pointer; font-weight: bold; color: #d63031;">
+                ⚠️ Important Medical Disclaimer / चिकित्सा अस्वीकरण / ವೈದ್ಯಕೀಯ ನಿರಾಕರಣೆ
+            </summary>
+            <div style="margin-top: 1rem; color: #2d3436;">
+    """, unsafe_allow_html=True)
+    st.warning(disclaimer_text)
+    st.markdown("</div></details></div>", unsafe_allow_html=True)
     
     # Main interface tabs
     tab1, tab2, tab3, tab4 = st.tabs(["💬 Chat", "🎤 Voice Input", "📷 Image Analysis", "📋 History"])
     
-    # Use st.container for better performance
+    # Enhanced tabs with creative styling and responsive design
+    st.markdown("<br>", unsafe_allow_html=True)
     tab1, tab2, tab3, tab4 = st.tabs(["💬 Chat", "🎤 Voice Input", "📷 Image Analysis", "📋 History"])
     
     with tab1:
@@ -187,21 +422,32 @@ def main():
         history_interface()
 
 def chat_interface():
-    # Dynamic header based on selected language
+    # Creative header with enhanced styling
     headers = {
-        'en': "💬 Text Chat",
-        'hi': "💬 टेक्स्ट चैट", 
-        'kn': "💬 ಪಠ್ಯ ಚ್ಯಾಟ್",
-        'ta': "💬 உரை அரட்டை"
+        'en': "💬 Smart Health Chat",
+        'hi': "💬 स्मार्ट स्वास्थ्य चैट", 
+        'kn': "💬 ಸ್ಮಾರ್ಟ್ ಆರೋಗ್ಯ ಚ್ಯಾಟ್",
+        'ta': "💬 ஸ்மார்ட் சுகாதார அரட்டை"
     }
-    st.header(headers.get(st.session_state.current_language, headers['en']))
     
-    # Quick health tips with multilingual support
+    st.markdown(f"""
+    <div style="
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 1rem;
+    ">
+        <h2 style="color: white; margin: 0;">{headers.get(st.session_state.current_language, headers['en'])}</h2>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Enhanced health tips section
     tip_labels = {
-        'en': "💡 Quick Health Tips",
-        'hi': "💡 त्वरित स्वास्थ्य सुझाव",
-        'kn': "💡 ತ್ವರಿತ ಆರೋಗ್ಯ ಸಲಹೆಗಳು", 
-        'ta': "💡 விரைவு சுகாதார குறிப்புகள்"
+        'en': "💡 AI Health Tips & Wellness Advice",
+        'hi': "💡 AI स्वास्थ्य सुझाव और कल्याण सलाह",
+        'kn': "💡 AI ಆರೋಗ್ಯ ಸಲಹೆಗಳು ಮತ್ತು ಯೋಗಕ್ಷೇಮ ಸಲಹೆ", 
+        'ta': "💡 AI சுகாதார குறிப்புகள் மற்றும் நல்வாழ்வு ஆலோசனை"
     }
     
     with st.expander(tip_labels.get(st.session_state.current_language, tip_labels['en'])):
@@ -228,7 +474,12 @@ def chat_interface():
         
         if st.button(button_text.get(st.session_state.current_language, button_text['en']), key="get_tip"):
             tip = st.session_state.health_assistant.get_health_tips("general")
-            st.info(tip)
+            st.markdown(f"""
+            <div class="health-tip">
+                🎯 {tip}
+            </div>
+            """, unsafe_allow_html=True)
+            generate_and_play_audio(tip, auto_play=False)
     
     # Chat input with multilingual placeholders
     input_labels = {
@@ -302,42 +553,112 @@ def chat_interface():
     display_recent_conversation()
 
 def voice_interface():
-    st.header("🎤 Voice Input")
+    # Enhanced voice interface header
+    voice_headers = {
+        'en': "🎤 AI Voice Assistant",
+        'hi': "🎤 AI आवाज़ सहायक",
+        'kn': "🎤 AI ಧ್ವನಿ ಸಹಾಯಕ",
+        'ta': "🎤 AI குரல் உதவியாளர்"
+    }
     
-    # Voice settings
-    with st.expander("🔧 Voice Settings"):
+    st.markdown(f"""
+    <div style="
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 1rem;
+    ">
+        <h2 style="color: white; margin: 0;">{voice_headers.get(st.session_state.current_language, voice_headers['en'])}</h2>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Voice recording tips
+    tips_text = {
+        'en': "🎯 **Voice Recording Tips**: Speak clearly, minimize background noise, hold device 6 inches from mouth",
+        'hi': "🎯 **आवाज़ रिकॉर्डिंग टिप्स**: स्पष्ट बोलें, बैकग्राउंड शोर कम करें, डिवाइस को मुंह से 6 इंच दूर रखें",
+        'kn': "🎯 **ಧ್ವನಿ ರೆಕಾರ್ಡಿಂಗ್ ಸಲಹೆಗಳು**: ಸ್ಪಷ್ಟವಾಗಿ ಮಾತನಾಡಿ, ಹಿನ್ನೆಲೆ ಶಬ್ದವನ್ನು ಕಡಿಮೆ ಮಾಡಿ",
+        'ta': "🎯 **குரல் பதிவு உதவிக்குறிப்புகள்**: தெளிவாக பேசுங்கள், பின்னணி சத்தத்தை குறையுங்கள்"
+    }
+    
+    st.markdown(f"""
+    <div style="
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        border-left: 4px solid #667eea;
+    ">
+        {tips_text.get(st.session_state.current_language, tips_text['en'])}
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Voice settings with enhanced styling
+    with st.expander("🔧 Advanced Voice Settings", expanded=False):
         col_a, col_b = st.columns(2)
         with col_a:
             timeout_setting = st.slider("Recording Timeout (seconds)", 3, 15, 5, key="voice_timeout")
         with col_b:
             auto_translate = st.checkbox("Auto-translate detected language", value=True, key="auto_translate")
     
-    col1, col2 = st.columns(2)
+    # Main voice interface with responsive columns
+    col1, col2 = st.columns([1, 1], gap="large")
     
     with col1:
-        if st.button("🎤 Start Voice Recording", type="primary"):
-            with st.spinner("Listening... Please speak clearly"):
+        st.markdown("""
+        <div style="
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 1rem;
+        ">
+            <h3 style="color: white; margin: 0;">🎙️ Live Voice Recording</h3>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Enhanced recording button
+        record_button_text = {
+            'en': "🎤 Start Recording",
+            'hi': "🎤 रिकॉर्डिंग शुरू करें",
+            'kn': "🎤 ರೆಕಾರ್ಡಿಂಗ್ ಪ್ರಾರಂಭಿಸಿ",
+            'ta': "🎤 பதிவைத் தொடங்கவும்"
+        }
+        
+        if st.button(record_button_text.get(st.session_state.current_language, record_button_text['en']), type="primary", use_container_width=True):
+            with st.spinner("🔊 Listening... Please speak clearly"):
                 try:
                     audio_text = st.session_state.audio_handler.speech_to_text(
                         language=st.session_state.current_language
                     )
                     if audio_text:
-                        st.success(f"Recognized: {audio_text}")
+                        st.success(f"✅ Recognized: {audio_text}")
+                        st.balloons()
                         process_text_input(audio_text)
                         st.rerun()
                     else:
-                        st.error("Could not understand audio. Please try again.")
+                        st.error("❌ Could not understand audio. Please try again.")
                 except Exception as e:
-                    st.error(f"Voice recognition error: {str(e)}")
+                    st.error(f"⚠️ Voice recognition error: {str(e)}")
     
     with col2:
-        st.info("""
-        **Voice Input Tips:**
-        - Speak clearly and slowly
-        - Minimize background noise
-        - Use your selected language
-        - Allow microphone access when prompted
-        """)
+        st.markdown("""
+        <div style="
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+        ">
+            <h3 style="color: white; text-align: center; margin-top: 0;">💡 Smart Voice Tips</h3>
+            <ul style="color: white; margin: 0;">
+                <li>🎯 Speak clearly and slowly</li>
+                <li>🔇 Minimize background noise</li>
+                <li>🌐 Use your selected language</li>
+                <li>🎤 Allow microphone access</li>
+                <li>📱 Hold device 6 inches away</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
     
     # Audio file upload option
     st.subheader("📁 Upload Audio File")
@@ -374,18 +695,58 @@ def voice_interface():
                     st.error(f"Audio processing error: {str(e)}")
 
 def image_interface():
-    st.header("📷 Image Analysis")
+    # Enhanced image interface header
+    image_headers = {
+        'en': "📷 AI Medical Image Analysis",
+        'hi': "📷 AI चिकित्सा छवि विश्लेषण",
+        'kn': "📷 AI ವೈದ್ಯಕೀಯ ಚಿತ್ರ ವಿಶ್ಲೇಷಣೆ",
+        'ta': "📷 AI மருத்துவ படம் பகுப்பாய்வு"
+    }
     
-    # Image analysis tips
-    st.info(
-        "🔍 **Image Quality Tips:** Ensure good lighting, clear focus, and minimal background. "
-        "Take photos from appropriate distance for best analysis results."
-    )
+    st.markdown(f"""
+    <div style="
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 1rem;
+    ">
+        <h2 style="color: #d63031; margin: 0;">{image_headers.get(st.session_state.current_language, image_headers['en'])}</h2>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Enhanced image analysis tips
+    tips_text = {
+        'en': "🔍 **Professional Image Tips**: Good lighting, clear focus, minimal background, appropriate distance",
+        'hi': "🔍 **प्रोफेशनल इमेज टिप्स**: अच्छी रोशनी, स्पष्ट फोकस, न्यूनतम बैकग्राउंड, उचित दूरी",
+        'kn': "🔍 **ವೃತ್ತಿಪರ ಚಿತ್ರ ಸಲಹೆಗಳು**: ಉತ್ತಮ ಬೆಳಕು, ಸ್ಪಷ್ಟ ಫೋಕಸ್, ಕಡಿಮೆ ಹಿನ್ನೆಲೆ",
+        'ta': "🔍 **தொழில்முறை படம் குறிப்புகள்**: நல்ல வெளிச்சம், தெளிவான கவனம், குறைந்த பின்னணி"
+    }
+    
+    st.markdown(f"""
+    <div style="
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        border-left: 4px solid #00b894;
+    ">
+        {tips_text.get(st.session_state.current_language, tips_text['en'])}
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # File upload with enhanced styling
+    upload_labels = {
+        'en': "📤 Upload Medical Image for AI Analysis",
+        'hi': "📤 AI विश्लेषण के लिए मेडिकल इमेज अपलोड करें",
+        'kn': "📤 AI ವಿಶ್ಲೇಷಣೆಗಾಗಿ ವೈದ್ಯಕೀಯ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+        'ta': "📤 AI பகுப்பாய்வுக்கான மருத்துவ படத்தை பதிவேற்றவும்"
+    }
     
     uploaded_image = st.file_uploader(
-        "Upload an image for analysis",
+        upload_labels.get(st.session_state.current_language, upload_labels['en']),
         type=['png', 'jpg', 'jpeg'],
-        help="Upload an image of symptoms, wounds, or skin conditions for preliminary analysis",
+        help="Upload clear images of symptoms, wounds, or skin conditions for AI preliminary analysis",
         key="image_upload"
     )
     
@@ -447,30 +808,97 @@ def image_interface():
                         st.error(f"Image analysis error: {str(e)}")
 
 def history_interface():
-    st.header("📋 Conversation History")
+    # Enhanced history interface header
+    history_headers = {
+        'en': "📋 Smart Conversation History",
+        'hi': "📋 स्मार्ट बातचीत का इतिहास",
+        'kn': "📋 ಸ್ಮಾರ್ಟ್ ಸಂಭಾಷಣೆಯ ಇತಿಹಾಸ",
+        'ta': "📋 ஸ்மார்ட் உரையாடல் வரலாறு"
+    }
+    
+    st.markdown(f"""
+    <div style="
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 1rem;
+    ">
+        <h2 style="color: #2d3436; margin: 0;">{history_headers.get(st.session_state.current_language, history_headers['en'])}</h2>
+    </div>
+    """, unsafe_allow_html=True)
     
     if not st.session_state.conversation_history:
-        st.info("No conversation history yet. Start chatting to see your history here.")
+        empty_messages = {
+            'en': "💬 No conversation history yet. Start chatting to see your interactive health journey here!",
+            'hi': "💬 अभी तक कोई बातचीत का इतिहास नहीं है। यहाँ अपनी इंटरैक्टिव स्वास्थ्य यात्रा देखने के लिए चैट करना शुरू करें!",
+            'kn': "💬 ಇನ್ನೂ ಯಾವುದೇ ಸಂಭಾಷಣೆಯ ಇತಿಹಾಸವಿಲ್ಲ। ನಿಮ್ಮ ಇಂಟರ್ಯಾಕ್ಟಿವ್ ಆರೋಗ್ಯ ಪ್ರಯಾಣವನ್ನು ಇಲ್ಲಿ ನೋಡಲು ಚಾಟ್ ಮಾಡಲು ಪ್ರಾರಂಭಿಸಿ!",
+            'ta': "💬 இன்னும் உரையாடல் வரலாறு இல்லை. உங்கள் ஊடாடும் சுகாதார பயணத்தை இங்கே பார்க்க அரட்டையைத் தொடங்குங்கள்!"
+        }
+        
+        st.markdown(f"""
+        <div style="
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 1rem 0;
+        ">
+            <h3 style="color: white; margin: 0;">{empty_messages.get(st.session_state.current_language, empty_messages['en'])}</h3>
+        </div>
+        """, unsafe_allow_html=True)
         return
     
-    # Filter options
-    col1, col2, col3 = st.columns(3)
+    # Enhanced filter options with better styling
+    st.markdown("""
+    <div style="
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    ">
+        <h4 style="text-align: center; color: #d63031; margin: 0;">🔍 Filter Your Health Journey</h4>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    col1, col2, col3 = st.columns(3, gap="medium")
+    
+    filter_labels = {
+        'en': ["📝 Show Text Messages", "🎤 Show Voice Messages", "📷 Show Image Analysis"],
+        'hi': ["📝 टेक्स्ट संदेश दिखाएं", "🎤 आवाज़ संदेश दिखाएं", "📷 छवि विश्लेषण दिखाएं"],
+        'kn': ["📝 ಪಠ್ಯ ಸಂದೇಶಗಳನ್ನು ತೋರಿಸಿ", "🎤 ಧ್ವನಿ ಸಂದೇಶಗಳನ್ನು ತೋರಿಸಿ", "📷 ಚಿತ್ರ ವಿಶ್ಲೇಷಣೆಯನ್ನು ತೋರಿಸಿ"],
+        'ta': ["📝 உரை செய்திகளைக் காட்டு", "🎤 குரல் செய்திகளைக் காட்டு", "📷 படம் பகுப்பாய்வைக் காட்டு"]
+    }
+    
+    labels = filter_labels.get(st.session_state.current_language, filter_labels['en'])
     
     with col1:
-        show_text = st.checkbox("Show Text Messages", value=True)
+        show_text = st.checkbox(labels[0], value=True)
     with col2:
-        show_voice = st.checkbox("Show Voice Messages", value=True)
+        show_voice = st.checkbox(labels[1], value=True)
     with col3:
-        show_images = st.checkbox("Show Image Analysis", value=True)
+        show_images = st.checkbox(labels[2], value=True)
     
     # Display conversation history
     for i, entry in enumerate(reversed(st.session_state.conversation_history)):
         timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(entry['timestamp']))
         
         if entry['type'] == 'text' and show_text:
-            with st.expander(f"💬 Text Message - {timestamp}"):
-                st.write(f"**User:** {entry['user_input']}")
-                st.write(f"**Assistant:** {entry['response']}")
+            st.markdown(f"""
+            <div style="
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                padding: 1rem;
+                border-radius: 10px;
+                margin: 0.5rem 0;
+                color: white;
+            ">
+                <strong>💬 Text Chat - {timestamp}</strong>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            with st.container():
+                st.markdown(f"**👤 You:** {entry['user_input']}")
+                st.markdown(f"**🤖 V-AI-DYA:** {entry['response']}")
                 
                 col1, col2 = st.columns([1, 4])
                 with col1:
@@ -478,9 +906,21 @@ def history_interface():
                         generate_and_play_audio(entry['response'])
         
         elif entry['type'] == 'voice' and show_voice:
-            with st.expander(f"🎤 Voice Message - {timestamp}"):
-                st.write(f"**Recognized Speech:** {entry['user_input']}")
-                st.write(f"**Assistant:** {entry['response']}")
+            st.markdown(f"""
+            <div style="
+                background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+                padding: 1rem;
+                border-radius: 10px;
+                margin: 0.5rem 0;
+                color: white;
+            ">
+                <strong>🎤 Voice Chat - {timestamp}</strong>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            with st.container():
+                st.markdown(f"**🗣️ Recognized Speech:** {entry['user_input']}")
+                st.markdown(f"**🤖 V-AI-DYA:** {entry['response']}")
                 
                 col1, col2 = st.columns([1, 4])
                 with col1:
@@ -488,12 +928,24 @@ def history_interface():
                         generate_and_play_audio(entry['response'])
         
         elif entry['type'] == 'image_analysis' and show_images:
-            with st.expander(f"📷 Image Analysis - {timestamp}"):
-                st.write(f"**Analysis:** {entry['image_analysis']['description']}")
+            st.markdown(f"""
+            <div style="
+                background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+                padding: 1rem;
+                border-radius: 10px;
+                margin: 0.5rem 0;
+                color: #d63031;
+            ">
+                <strong>📷 Image Analysis - {timestamp}</strong>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            with st.container():
+                st.markdown(f"**🔍 AI Analysis:** {entry['image_analysis']['description']}")
                 if entry['image_analysis']['recommendations']:
-                    st.write("**Recommendations:**")
+                    st.markdown("**💡 Recommendations:**")
                     for rec in entry['image_analysis']['recommendations']:
-                        st.write(f"• {rec}")
+                        st.markdown(f"• {rec}")
                 
                 col1, col2 = st.columns([1, 4])
                 with col1:
