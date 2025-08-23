@@ -47,37 +47,118 @@ def main():
     st.subheader("Virtual Artificial Intelligence Doctor for Your Assistance")
     st.caption("*Healing with Intelligence and Caring with Heart*")
     
-    # Sidebar for language selection and settings
+    # Prominent language selection at top
+    st.markdown("### 🌐 Select Language / भाषा चुनें / ಭಾಷೆಯನ್ನು ಆರಿಸಿ / மொழியை தேர்ந்தெடுக்கவும்")
+    
+    # Language selection with flags and improved UI
+    language_options = {
+        'en': '🇬🇧 English',
+        'hi': '🇮🇳 हिंदी (Hindi)',
+        'kn': '🇮🇳 ಕನ್ನಡ (Kannada)',
+        'ta': '🇮🇳 தமிழ் (Tamil)'
+    }
+    
+    col1, col2, col3 = st.columns([2, 1, 1])
+    
+    with col1:
+        selected_language = st.selectbox(
+            "Language:",
+            options=list(language_options.keys()),
+            format_func=lambda x: language_options[x],
+            index=list(language_options.keys()).index(st.session_state.current_language),
+            key="language_selector"
+        )
+    
+    with col2:
+        if st.button("🔄 Apply Language", type="secondary"):
+            if selected_language != st.session_state.current_language:
+                st.session_state.current_language = selected_language
+                st.success(f"Language changed to {language_options[selected_language]}")
+                st.rerun()
+    
+    with col3:
+        st.metric("Current", language_options[st.session_state.current_language].split(' ')[1])
+    
+    # Auto-change language when selection changes
+    if selected_language != st.session_state.current_language:
+        st.session_state.current_language = selected_language
+        st.rerun()
+    
+    st.divider()
+    
+    # Sidebar for other settings
     with st.sidebar:
         st.header("⚙️ Settings")
         
-        # Language selection
-        language_options = {
-            'en': 'English',
-            'hi': 'हिंदी (Hindi)',
-            'kn': 'ಕನ್ನಡ (Kannada)',
-            'ta': 'தமிழ் (Tamil)'
-        }
+        # Quick language switcher
+        st.subheader("🌍 Quick Language Switch")
+        lang_buttons_col1, lang_buttons_col2 = st.columns(2)
         
-        selected_language = st.selectbox(
-            "Choose Language / भाषा चुनें / ಭಾಷೆಯನ್ನು ಆರಿಸಿ",
-            options=list(language_options.keys()),
-            format_func=lambda x: language_options[x],
-            index=list(language_options.keys()).index(st.session_state.current_language)
+        with lang_buttons_col1:
+            if st.button("🇬🇧 EN", key="quick_en"):
+                st.session_state.current_language = 'en'
+                st.rerun()
+            if st.button("🇮🇳 हिं", key="quick_hi"):
+                st.session_state.current_language = 'hi'
+                st.rerun()
+                
+        with lang_buttons_col2:
+            if st.button("🇮🇳 ಕನ್", key="quick_kn"):
+                st.session_state.current_language = 'kn'
+                st.rerun()
+            if st.button("🇮🇳 தமி", key="quick_ta"):
+                st.session_state.current_language = 'ta'
+                st.rerun()
+        
+        st.divider()
+        
+        # Language detection settings
+        st.subheader("🔍 Language Detection")
+        auto_detect = st.checkbox(
+            "Auto-detect input language" if st.session_state.current_language == 'en' 
+            else "इनपुट भाषा का स्वतः पता लगाएं" if st.session_state.current_language == 'hi'
+            else "ಇನ್‌ಪುಟ್ ಭಾಷೆಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪತ್ತೆಮಾಡಿ" if st.session_state.current_language == 'kn'
+            else "உள்ளீட்டு மொழியை தானாக கண்டறிக", 
+            value=True,
+            key="auto_detect_lang"
         )
-        
-        if selected_language != st.session_state.current_language:
-            st.session_state.current_language = selected_language
-            st.rerun()
         
         # Audio settings
         st.subheader("🔊 Audio Settings")
-        audio_speed = st.slider("Speech Speed", 0.5, 2.0, 1.0, 0.1)
-        auto_play = st.checkbox("Auto-play responses", value=True)
+        audio_speed = st.slider(
+            "Speech Speed" if st.session_state.current_language == 'en'
+            else "वाणी गति" if st.session_state.current_language == 'hi'
+            else "ಮಾತಿನ ವೇಗ" if st.session_state.current_language == 'kn'
+            else "பேச்சு வேகம்",
+            0.5, 2.0, 1.0, 0.1
+        )
+        auto_play = st.checkbox(
+            "Auto-play responses" if st.session_state.current_language == 'en'
+            else "उत्तर स्वतः चलाएं" if st.session_state.current_language == 'hi' 
+            else "ಪ್ರತಿಕ್ರಿಯೆಗಳನ್ನು ಸ್ವಯಂ-ಪ್ಲೇ ಮಾಡಿ" if st.session_state.current_language == 'kn'
+            else "பதில்களை தானாக இயக்கு", 
+            value=True
+        )
+        
+        st.divider()
         
         # Clear conversation
-        if st.button("🗑️ Clear Conversation"):
+        clear_button_text = {
+            'en': "🗑️ Clear Conversation",
+            'hi': "🗑️ बातचीत साफ़ करें",
+            'kn': "🗑️ ಸಂಭಾಷಣೆಯನ್ನು ಸಾಫ್ ಮಾಡಿ",
+            'ta': "🗑️ உரையாடலை அழிக்கவும்"
+        }
+        
+        if st.button(clear_button_text.get(st.session_state.current_language, clear_button_text['en'])):
             st.session_state.conversation_history = []
+            success_messages = {
+                'en': "Conversation history cleared!",
+                'hi': "बातचीत का इतिहास साफ़ हो गया!",
+                'kn': "ಸಂಭಾಷಣೆಯ ಇತಿಹಾಸ ಸಾಫ್ ಮಾಡಲಾಗಿದೆ!",
+                'ta': "உரையாடல் வரலாறு அழிக்கப்பட்டது!"
+            }
+            st.success(success_messages.get(st.session_state.current_language, success_messages['en']))
             st.rerun()
     
     # Medical disclaimer
@@ -106,38 +187,96 @@ def main():
         history_interface()
 
 def chat_interface():
-    st.header("💬 Text Chat")
+    # Dynamic header based on selected language
+    headers = {
+        'en': "💬 Text Chat",
+        'hi': "💬 टेक्स्ट चैट", 
+        'kn': "💬 ಪಠ್ಯ ಚ್ಯಾಟ್",
+        'ta': "💬 உரை அரட்டை"
+    }
+    st.header(headers.get(st.session_state.current_language, headers['en']))
     
-    # Quick health tips
-    with st.expander("💡 Quick Health Tips"):
+    # Quick health tips with multilingual support
+    tip_labels = {
+        'en': "💡 Quick Health Tips",
+        'hi': "💡 त्वरित स्वास्थ्य सुझाव",
+        'kn': "💡 ತ್ವರಿತ ಆರೋಗ್ಯ ಸಲಹೆಗಳು", 
+        'ta': "💡 விரைவு சுகாதார குறிப்புகள்"
+    }
+    
+    with st.expander(tip_labels.get(st.session_state.current_language, tip_labels['en'])):
+        category_labels = {
+            'en': ["General Wellness", "Nutrition", "Exercise", "Mental Health"],
+            'hi': ["सामान्य कल्याण", "पोषण", "व्यायाम", "मानसिक स्वास्थ्य"],
+            'kn': ["ಸಾಮಾನ್ಯ ಯೋಗಕ್ಷೇಮ", "ಪೋಷಣೆ", "ವ್ಯಾಯಾಮ", "ಮಾನಸಿಕ ಆರೋಗ್ಯ"],
+            'ta': ["பொது நலன்", "ஊட்டச்சத்து", "உடற்பயிற்சி", "மன நலம்"]
+        }
+        
+        categories = category_labels.get(st.session_state.current_language, category_labels['en'])
         tip_category = st.selectbox(
-            "Choose category:", 
-            ["General Wellness", "Nutrition", "Exercise", "Mental Health"],
+            "Choose category:" if st.session_state.current_language == 'en' else "श्रेणी चुनें:" if st.session_state.current_language == 'hi' else "ವರ್ಗವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ:" if st.session_state.current_language == 'kn' else "வகையை தேர்ந்தெடுக்கவும்:", 
+            categories,
             key="tip_category"
         )
         
-        if st.button("Get Tip", key="get_tip"):
-            tip = st.session_state.health_assistant.get_health_tips(tip_category.lower().replace(" ", "_"))
+        button_text = {
+            'en': "Get Tip",
+            'hi': "सुझाव प्राप्त करें",
+            'kn': "ಸಲಹೆಯನ್ನು ಪಡೆಯಿರಿ",
+            'ta': "குறிப்பைப் பெறுக"
+        }
+        
+        if st.button(button_text.get(st.session_state.current_language, button_text['en']), key="get_tip"):
+            tip = st.session_state.health_assistant.get_health_tips("general")
             st.info(tip)
     
-    # Chat input with better UX
+    # Chat input with multilingual placeholders
+    input_labels = {
+        'en': "Describe your symptoms or ask a health question:",
+        'hi': "अपने लक्षण बताएं या स्वास्थ्य से संबंधित प्रश्न पूछें:",
+        'kn': "ನಿಮ್ಮ ಲಕ್ಷಣಗಳನ್ನು ವಿವರಿಸಿ ಅಥವಾ ಆರೋಗ್ಯ ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳಿ:",
+        'ta': "உங்கள் அறிகுறிகளை விவரிக்கவும் அல்லது சுகாதார கேள்வி கேட்கவும்:"
+    }
+    
+    placeholders = {
+        'en': "Type your message here...",
+        'hi': "अपना संदेश यहाँ लिखें...",
+        'kn': "ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ...",
+        'ta': "உங்கள் செய்தியை இங்கே தட்டச்சு செய்யவும்..."
+    }
+    
     user_input = st.text_area(
-        "Describe your symptoms or ask a health question:",
-        placeholder="Type your message here... आपका संदेश यहाँ लिखें... ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ...",
+        input_labels.get(st.session_state.current_language, input_labels['en']),
+        placeholder=placeholders.get(st.session_state.current_language, placeholders['en']),
         height=100,
         key="chat_input"
     )
     
     col1, col2 = st.columns([1, 4])
     
+    # Multilingual button text
+    send_button_text = {
+        'en': "Send Message",
+        'hi': "संदेश भेजें",
+        'kn': "ಸಂದೇಶ ಕಳುಹಿಸಿ",
+        'ta': "செய்தி அனுப்பு"
+    }
+    
+    translate_button_text = {
+        'en': "🔄 Auto-Translate & Send",
+        'hi': "🔄 अनुवाद करें और भेजें",
+        'kn': "🔄 ಅನುವಾದಿಸಿ ಮತ್ತು ಕಳುಹಿಸಿ",
+        'ta': "🔄 மொழிபெயர்த்து அனுப்பு"
+    }
+    
     with col1:
-        if st.button("Send Message", type="primary"):
+        if st.button(send_button_text.get(st.session_state.current_language, send_button_text['en']), type="primary"):
             if user_input.strip():
                 process_text_input(user_input)
                 st.rerun()
     
     with col2:
-        if st.button("🔄 Translate & Send"):
+        if st.button(translate_button_text.get(st.session_state.current_language, translate_button_text['en'])):
             if user_input.strip():
                 # Detect language and translate if needed
                 detected_lang = st.session_state.language_handler.detect_language(user_input)
@@ -145,7 +284,15 @@ def chat_interface():
                     translated = st.session_state.language_handler.translate_text(
                         user_input, detected_lang, st.session_state.current_language
                     )
-                    st.info(f"Translated from {detected_lang} to {st.session_state.current_language}")
+                    
+                    translation_info = {
+                        'en': f"Translated from {detected_lang} to {st.session_state.current_language}",
+                        'hi': f"{detected_lang} से {st.session_state.current_language} में अनुवादित",
+                        'kn': f"{detected_lang} ನಿಂದ {st.session_state.current_language} ಗೆ ಅನುವಾದಿಸಲಾಗಿದೆ",
+                        'ta': f"{detected_lang} இலிருந்து {st.session_state.current_language} க்கு மொழிபெயர்க்கப்பட்டது"
+                    }
+                    
+                    st.info(translation_info.get(st.session_state.current_language, translation_info['en']))
                     process_text_input(translated)
                 else:
                     process_text_input(user_input)
