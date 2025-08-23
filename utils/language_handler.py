@@ -1,10 +1,13 @@
 from googletrans import Translator
 from langdetect import detect
+from functools import lru_cache
 import streamlit as st
 
 class LanguageHandler:
     def __init__(self):
         self.translator = Translator()
+        # Initialize with optimized settings
+        self._setup_translator()
         
         # Language mappings
         self.language_names = {
@@ -22,6 +25,14 @@ class LanguageHandler:
         
         # Supported languages for the application
         self.supported_languages = ['en', 'hi', 'kn', 'ta']
+        
+    def _setup_translator(self):
+        """Setup translator with optimized settings"""
+        try:
+            # Pre-warm translator connection
+            self.translator.translate('test', dest='en')
+        except:
+            pass  # Ignore connection errors during setup
         
         # Common medical terms translation mapping
         self.medical_terms = {
@@ -43,32 +54,35 @@ class LanguageHandler:
             }
         }
     
+    @lru_cache(maxsize=100)
     def detect_language(self, text):
-        """Detect the language of the input text"""
+        """Cached language detection for better performance"""
         try:
-            if not text or not text.strip():
-                return 'en'  # Default to English for empty input
+            if not text or not text.strip() or len(text.strip()) < 3:
+                return 'en'  # Default to English for empty/short input
+            
+            # Quick ASCII check for likely English text
+            if text.isascii() and all(ord(c) < 128 for c in text[:50]):
+                return 'en'
             
             detected = detect(text)
             
-            # Map detected language to supported languages
-            if detected in self.supported_languages:
-                return detected
-            elif detected in ['hi-IN', 'hi-Latn']:
-                return 'hi'
-            elif detected in ['kn-IN']:
-                return 'kn'
-            elif detected in ['ta-IN']:
-                return 'ta'
-            else:
-                return 'en'  # Default to English for unsupported languages
+            # Fast mapping to supported languages
+            language_map = {
+                'hi': 'hi', 'hi-in': 'hi', 'hi-latn': 'hi',
+                'kn': 'kn', 'kn-in': 'kn',
+                'ta': 'ta', 'ta-in': 'ta',
+                'en': 'en'
+            }
+            
+            return language_map.get(detected.lower(), 'en')
                 
         except Exception as e:
-            st.error(f"Language detection error: {str(e)}")
             return 'en'  # Default to English if detection fails
     
+    @lru_cache(maxsize=200)
     def translate_text(self, text, source_lang, target_lang):
-        """Translate text from source language to target language"""
+        """Cached translation for better performance"""
         try:
             if not text or not text.strip():
                 return text
@@ -76,20 +90,39 @@ class LanguageHandler:
             if source_lang == target_lang:
                 return text
             
-            # Use Google Translator
+            # Batch processing for long text
+            if len(text) > 1000:
+                return self._translate_long_text(text, source_lang, target_lang)
+            
+            # Use Google Translator with error handling
             result = self.translator.translate(text, src=source_lang, dest=target_lang)
-            return result.text
+            return result.text if result.text else text
             
         except Exception as e:
-            st.error(f"Translation error: {str(e)}")
             return text  # Return original text if translation fails
+    
+    def _translate_long_text(self, text, source_lang, target_lang):
+        """Handle long text translation by splitting"""
+        try:
+            sentences = text.split('. ')
+            translated_sentences = []
+            
+            for sentence in sentences:
+                if sentence.strip():
+                    translated = self.translator.translate(sentence, src=source_lang, dest=target_lang)
+                    translated_sentences.append(translated.text if translated.text else sentence)
+            
+            return '. '.join(translated_sentences)
+        except:
+            return text
     
     def get_language_name(self, lang_code):
         """Get the full name of a language from its code"""
         return self.language_names.get(lang_code, lang_code.upper())
     
+    @lru_cache(maxsize=50)
     def translate_medical_term(self, term, target_lang):
-        """Translate specific medical terms with better accuracy"""
+        """Cached medical term translation"""
         try:
             # First check if we have a direct mapping
             if target_lang in self.medical_terms:
@@ -101,7 +134,6 @@ class LanguageHandler:
             return self.translate_text(term, 'en', target_lang)
             
         except Exception as e:
-            st.error(f"Medical term translation error: {str(e)}")
             return term
     
     def get_supported_languages(self):

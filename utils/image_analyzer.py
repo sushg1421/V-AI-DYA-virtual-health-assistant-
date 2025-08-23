@@ -1,5 +1,7 @@
 from PIL import Image, ImageEnhance, ImageFilter
 import numpy as np
+from functools import lru_cache
+import hashlib
 import streamlit as st
 import io
 
@@ -11,6 +13,10 @@ class ImageAnalyzer:
             "Wound Assessment": self._wound_analysis,
             "Rash Evaluation": self._rash_analysis
         }
+        # Cache for processed images
+        self.image_cache = {}
+        # Optimized analysis settings
+        self.max_image_size = (800, 800)  # Reduce for faster processing
     
     def analyze_medical_image(self, image, analysis_type="General Symptom Analysis"):
         """
@@ -45,26 +51,47 @@ class ImageAnalyzer:
                 'disclaimer': "Analysis failed due to technical error."
             }
     
+    def _generate_image_hash(self, image):
+        """Generate hash for image caching"""
+        img_bytes = io.BytesIO()
+        image.save(img_bytes, format='PNG')
+        img_bytes.seek(0)
+        return hashlib.md5(img_bytes.getvalue()).hexdigest()
+    
+    @lru_cache(maxsize=20)
+    def _preprocess_image_cached(self, image_hash):
+        """Cached image preprocessing"""
+        return self._preprocess_image_internal(image_hash)
+    
     def _preprocess_image(self, image):
-        """Preprocess image for analysis"""
+        """Optimized image preprocessing"""
         try:
+            # Generate cache key
+            image_hash = self._generate_image_hash(image)
+            if image_hash in self.image_cache:
+                return self.image_cache[image_hash]
+            
             # Convert to RGB if necessary
             if image.mode != 'RGB':
                 image = image.convert('RGB')
             
-            # Resize if too large (maintain aspect ratio)
-            max_size = 1024
+            # Aggressive resize for faster processing
+            max_size = 600  # Reduced for speed
             if max(image.size) > max_size:
                 ratio = max_size / max(image.size)
                 new_size = tuple(int(dim * ratio) for dim in image.size)
                 image = image.resize(new_size, Image.Resampling.LANCZOS)
             
-            # Enhance image quality
+            # Optimized enhancement
             enhancer = ImageEnhance.Sharpness(image)
-            image = enhancer.enhance(1.2)
+            image = enhancer.enhance(1.15)  # Slightly reduced
             
             enhancer = ImageEnhance.Contrast(image)
-            image = enhancer.enhance(1.1)
+            image = enhancer.enhance(1.05)  # Slightly reduced
+            
+            # Cache result
+            if len(self.image_cache) < 10:
+                self.image_cache[image_hash] = image
             
             return image
             
@@ -73,52 +100,55 @@ class ImageAnalyzer:
             return image
     
     def _get_image_properties(self, image):
-        """Extract basic properties from image"""
+        """Optimized image property extraction"""
         try:
             # Convert to numpy array for analysis
             img_array = np.array(image)
+            
+            # Use smaller sample for faster computation
+            if img_array.shape[0] > 300 or img_array.shape[1] > 300:
+                step = max(1, min(img_array.shape[0], img_array.shape[1]) // 200)
+                img_sample = img_array[::step, ::step]
+            else:
+                img_sample = img_array
             
             properties = {
                 'width': image.size[0],
                 'height': image.size[1],
                 'channels': len(img_array.shape),
-                'mean_brightness': np.mean(img_array),
-                'std_brightness': np.std(img_array),
-                'dominant_colors': self._get_dominant_colors(img_array),
-                'contrast_level': self._calculate_contrast(img_array),
-                'sharpness': self._calculate_sharpness(img_array)
+                'mean_brightness': np.mean(img_sample),
+                'std_brightness': np.std(img_sample),
+                'dominant_colors': self._get_dominant_colors_fast(img_sample),
+                'contrast_level': self._calculate_contrast_fast(img_sample),
+                'sharpness': self._calculate_sharpness_fast(img_sample)
             }
             
             return properties
             
         except Exception as e:
-            st.error(f"Image property extraction error: {str(e)}")
             return {}
     
-    def _get_dominant_colors(self, img_array):
-        """Get dominant colors in the image"""
+    def _get_dominant_colors_fast(self, img_array):
+        """Fast dominant color detection"""
         try:
-            # Flatten the image and get unique colors
-            pixels = img_array.reshape(-1, img_array.shape[-1])
+            # Use downsampled image for speed
+            if len(img_array.shape) == 3:
+                mean_color = np.mean(img_array.reshape(-1, 3), axis=0)
+            else:
+                mean_color = [np.mean(img_array), np.mean(img_array), np.mean(img_array)]
             
-            # Calculate mean color values
-            mean_color = np.mean(pixels, axis=0)
-            
-            # Determine dominant color characteristics
             r, g, b = mean_color
             
-            if r > g and r > b:
-                dominant = "reddish"
-            elif g > r and g > b:
-                dominant = "greenish"
-            elif b > r and b > g:
-                dominant = "bluish"
-            elif r + g > b:
-                dominant = "yellowish"
-            elif r + b > g:
-                dominant = "purplish"
-            else:
-                dominant = "neutral"
+            # Fast color categorization
+            color_thresholds = {
+                'reddish': r > max(g, b) * 1.1,
+                'greenish': g > max(r, b) * 1.1,
+                'bluish': b > max(r, g) * 1.1,
+                'yellowish': r + g > b * 1.3,
+                'purplish': r + b > g * 1.3
+            }
+            
+            dominant = next((color for color, condition in color_thresholds.items() if condition), 'neutral')
             
             return {
                 'dominant': dominant,
@@ -127,23 +157,29 @@ class ImageAnalyzer:
         except:
             return {'dominant': 'unknown', 'rgb_mean': [128, 128, 128]}
     
-    def _calculate_contrast(self, img_array):
-        """Calculate image contrast"""
+    def _calculate_contrast_fast(self, img_array):
+        """Fast contrast calculation"""
         try:
-            gray = np.mean(img_array, axis=2) if len(img_array.shape) == 3 else img_array
-            return np.std(gray)
+            if len(img_array.shape) == 3:
+                gray = np.mean(img_array, axis=2)
+            else:
+                gray = img_array
+            return float(np.std(gray))
         except:
-            return 0
+            return 0.0
     
-    def _calculate_sharpness(self, img_array):
-        """Calculate image sharpness"""
+    def _calculate_sharpness_fast(self, img_array):
+        """Fast sharpness calculation"""
         try:
-            gray = np.mean(img_array, axis=2) if len(img_array.shape) == 3 else img_array
-            # Use Laplacian variance as sharpness measure
-            laplacian_var = np.var(np.gradient(gray))
-            return laplacian_var
+            if len(img_array.shape) == 3:
+                gray = np.mean(img_array, axis=2)
+            else:
+                gray = img_array
+            # Simple edge detection for speed
+            grad = np.gradient(gray)
+            return float(np.var(grad))
         except:
-            return 0
+            return 0.0
     
     def _general_analysis(self, image, properties):
         """General medical image analysis"""

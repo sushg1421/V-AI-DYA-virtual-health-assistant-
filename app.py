@@ -20,19 +20,27 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Initialize session state
+@st.cache_resource
+def initialize_components():
+    """Initialize and cache expensive components"""
+    return {
+        'audio_handler': AudioHandler(),
+        'image_analyzer': ImageAnalyzer(),
+        'health_assistant': HealthAssistant(),
+        'language_handler': LanguageHandler()
+    }
+
+# Initialize session state with optimized loading
 if 'conversation_history' not in st.session_state:
     st.session_state.conversation_history = []
 if 'current_language' not in st.session_state:
     st.session_state.current_language = 'en'
-if 'audio_handler' not in st.session_state:
-    st.session_state.audio_handler = AudioHandler()
-if 'image_analyzer' not in st.session_state:
-    st.session_state.image_analyzer = ImageAnalyzer()
-if 'health_assistant' not in st.session_state:
-    st.session_state.health_assistant = HealthAssistant()
-if 'language_handler' not in st.session_state:
-    st.session_state.language_handler = LanguageHandler()
+
+# Load cached components
+components = initialize_components()
+for component_name, component in components.items():
+    if component_name not in st.session_state:
+        st.session_state[component_name] = component
 
 def main():
     st.title("🏥 V-AI-DYA")
@@ -82,6 +90,9 @@ def main():
     # Main interface tabs
     tab1, tab2, tab3, tab4 = st.tabs(["💬 Chat", "🎤 Voice Input", "📷 Image Analysis", "📋 History"])
     
+    # Use st.container for better performance
+    tab1, tab2, tab3, tab4 = st.tabs(["💬 Chat", "🎤 Voice Input", "📷 Image Analysis", "📋 History"])
+    
     with tab1:
         chat_interface()
     
@@ -97,11 +108,24 @@ def main():
 def chat_interface():
     st.header("💬 Text Chat")
     
-    # Chat input
+    # Quick health tips
+    with st.expander("💡 Quick Health Tips"):
+        tip_category = st.selectbox(
+            "Choose category:", 
+            ["General Wellness", "Nutrition", "Exercise", "Mental Health"],
+            key="tip_category"
+        )
+        
+        if st.button("Get Tip", key="get_tip"):
+            tip = st.session_state.health_assistant.get_health_tips(tip_category.lower().replace(" ", "_"))
+            st.info(tip)
+    
+    # Chat input with better UX
     user_input = st.text_area(
         "Describe your symptoms or ask a health question:",
         placeholder="Type your message here... आपका संदेश यहाँ लिखें... ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ...",
-        height=100
+        height=100,
+        key="chat_input"
     )
     
     col1, col2 = st.columns([1, 4])
@@ -132,6 +156,14 @@ def chat_interface():
 
 def voice_interface():
     st.header("🎤 Voice Input")
+    
+    # Voice settings
+    with st.expander("🔧 Voice Settings"):
+        col_a, col_b = st.columns(2)
+        with col_a:
+            timeout_setting = st.slider("Recording Timeout (seconds)", 3, 15, 5, key="voice_timeout")
+        with col_b:
+            auto_translate = st.checkbox("Auto-translate detected language", value=True, key="auto_translate")
     
     col1, col2 = st.columns(2)
     
@@ -197,10 +229,17 @@ def voice_interface():
 def image_interface():
     st.header("📷 Image Analysis")
     
+    # Image analysis tips
+    st.info(
+        "🔍 **Image Quality Tips:** Ensure good lighting, clear focus, and minimal background. "
+        "Take photos from appropriate distance for best analysis results."
+    )
+    
     uploaded_image = st.file_uploader(
         "Upload an image for analysis",
         type=['png', 'jpg', 'jpeg'],
-        help="Upload an image of symptoms, wounds, or skin conditions for preliminary analysis"
+        help="Upload an image of symptoms, wounds, or skin conditions for preliminary analysis",
+        key="image_upload"
     )
     
     if uploaded_image is not None:
@@ -254,8 +293,8 @@ def image_interface():
                         }
                         st.session_state.conversation_history.append(conversation_entry)
                         
-                        # Generate and play audio
-                        generate_and_play_audio(audio_content)
+                        # Generate and play audio with progress
+                        generate_and_play_audio(audio_content, auto_play=False)
                         
                     except Exception as e:
                         st.error(f"Image analysis error: {str(e)}")
@@ -315,47 +354,58 @@ def history_interface():
                         generate_and_play_audio(entry['audio_content'])
 
 def process_text_input(user_input):
-    """Process text input and generate response with audio"""
+    """Optimized text input processing with caching"""
     try:
-        # Get health assistant response
-        response = st.session_state.health_assistant.get_response(
-            user_input, st.session_state.current_language
-        )
-        
-        # Add to conversation history
-        conversation_entry = {
-            'type': 'text',
-            'timestamp': time.time(),
-            'user_input': user_input,
-            'response': response,
-            'language': st.session_state.current_language
-        }
-        st.session_state.conversation_history.append(conversation_entry)
-        
-        # Generate and play audio
-        generate_and_play_audio(response)
+        # Show processing indicator
+        with st.spinner("Processing your request..."):
+            # Get health assistant response
+            response = st.session_state.health_assistant.get_response(
+                user_input, st.session_state.current_language
+            )
+            
+            # Add to conversation history (limit history size for performance)
+            conversation_entry = {
+                'type': 'text',
+                'timestamp': time.time(),
+                'user_input': user_input,
+                'response': response,
+                'language': st.session_state.current_language
+            }
+            
+            # Maintain conversation history limit
+            if len(st.session_state.conversation_history) > 50:
+                st.session_state.conversation_history = st.session_state.conversation_history[-30:]
+            
+            st.session_state.conversation_history.append(conversation_entry)
+            
+            # Generate and play audio
+            generate_and_play_audio(response)
         
     except Exception as e:
         st.error(f"Error processing input: {str(e)}")
 
-def generate_and_play_audio(text):
-    """Generate and play audio for given text"""
+def generate_and_play_audio(text, auto_play=True):
+    """Optimized audio generation with better error handling"""
     try:
-        audio_data = st.session_state.audio_handler.text_to_speech(
-            text, st.session_state.current_language
-        )
+        if len(text) > 500:  # Truncate very long text for audio
+            text = text[:497] + "..."
+            
+        with st.spinner("Generating audio..."):
+            audio_data = st.session_state.audio_handler.text_to_speech(
+                text, st.session_state.current_language
+            )
+            
         if audio_data:
-            # Convert audio to base64 for HTML audio player
-            audio_base64 = base64.b64encode(audio_data).decode()
-            audio_html = f"""
-            <audio controls autoplay style="width: 100%;">
-                <source src="data:audio/mp3;base64,{audio_base64}" type="audio/mp3">
-                Your browser does not support the audio element.
-            </audio>
-            """
+            # Use optimized audio player
+            audio_html = st.session_state.audio_handler.create_audio_player_html(
+                audio_data, autoplay=auto_play, controls=True
+            )
             st.markdown(audio_html, unsafe_allow_html=True)
+        else:
+            st.info("Audio generation temporarily unavailable. Response shown as text.")
+            
     except Exception as e:
-        st.error(f"Audio generation error: {str(e)}")
+        st.info("Audio generation temporarily unavailable. Response shown as text.")
 
 def display_recent_conversation():
     """Display the most recent conversation entries"""

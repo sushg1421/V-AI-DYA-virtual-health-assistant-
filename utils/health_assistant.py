@@ -1,5 +1,6 @@
 import random
 import time
+from functools import lru_cache
 from data.symptom_database import SYMPTOM_DATABASE, HEALTH_RESPONSES
 from utils.language_handler import LanguageHandler
 
@@ -7,14 +8,29 @@ class HealthAssistant:
     def __init__(self):
         self.language_handler = LanguageHandler()
         self.conversation_context = []
+        # Cache for frequently used responses
+        self.response_cache = {}
+        # Pre-compiled keyword sets for faster matching
+        self._compile_keywords()
         
-        # Common health keywords for different languages
+        # Common health keywords for different languages (optimized sets)
         self.health_keywords = {
-            'en': ['pain', 'hurt', 'ache', 'fever', 'cold', 'cough', 'headache', 'stomach', 'nausea', 'dizzy', 'tired', 'fatigue'],
-            'hi': ['दर्द', 'बुखार', 'सर्दी', 'खांसी', 'सिरदर्द', 'पेट', 'मतली', 'चक्कर', 'थकान'],
-            'kn': ['ನೋವು', 'ಜ್ವರ', 'ಶೀತ', 'ಕೆಮ್ಮು', 'ತಲೆನೋವು', 'ಹೊಟ್ಟೆ', 'ವಾಕರಿಕೆ', 'ತಲೆಸುತ್ತು', 'ಆಯಾಸ'],
-            'ta': ['வலி', 'காய்ச்சல்', 'சளி', 'இருமல்', 'தலைவலி', 'வயிற்று', 'குமட்டல்', 'தலைசுற்றல்', 'சோர்வு']
+            'en': set(['pain', 'hurt', 'ache', 'fever', 'cold', 'cough', 'headache', 'stomach', 'nausea', 'dizzy', 'tired', 'fatigue']),
+            'hi': set(['दर्द', 'बुखार', 'सर्दी', 'खांसी', 'सिरदर्द', 'पेट', 'मतली', 'चक्कर', 'थकान']),
+            'kn': set(['ನೋವು', 'ಜ್ವರ', 'ಶೀತ', 'ಕೆಮ್ಮು', 'ತಲೆನೋವು', 'ಹೊಟ್ಟೆ', 'ವಾಕರಿಕೆ', 'ತಲೆಸುತ್ತು', 'ಆಯಾಸ']),
+            'ta': set(['வலி', 'காய்ச்சல்', 'சளி', 'இருமல்', 'தலைவலி', 'வயிற்று', 'குமட்டல்', 'தலைசுற்றல்', 'சோர்வு'])
         }
+    
+    def _compile_keywords(self):
+        """Pre-compile keywords for faster symptom matching"""
+        self.compiled_symptoms = {}
+        for symptom, info in SYMPTOM_DATABASE.items():
+            self.compiled_symptoms[symptom] = set(info['keywords'])
+    
+    @lru_cache(maxsize=100)
+    def _get_cached_translation(self, text, source_lang, target_lang):
+        """Cache translations for frequently used phrases"""
+        return self.language_handler.translate_text(text, source_lang, target_lang)
     
     def get_response(self, user_input, language='en'):
         """Generate health assistant response based on user input"""
@@ -22,18 +38,18 @@ class HealthAssistant:
             # Detect if input is in a different language and translate if needed
             detected_lang = self.language_handler.detect_language(user_input)
             
-            # Translate to English for processing if needed
+            # Use cached translation for better performance
             if detected_lang != 'en':
-                english_input = self.language_handler.translate_text(user_input, detected_lang, 'en')
+                english_input = self._get_cached_translation(user_input, detected_lang, 'en')
             else:
                 english_input = user_input
             
             # Analyze input and generate response
             response = self._analyze_and_respond(english_input.lower(), user_input)
             
-            # Translate response back to target language if needed
+            # Use cached translation for response
             if language != 'en':
-                translated_response = self.language_handler.translate_text(response, 'en', language)
+                translated_response = self._get_cached_translation(response, 'en', language)
                 return translated_response
             
             return response
@@ -84,9 +100,13 @@ class HealthAssistant:
         return self._get_default_response()
     
     def _check_symptoms(self, user_input):
-        """Check for specific symptoms and provide relevant information"""
-        for symptom, info in SYMPTOM_DATABASE.items():
-            if any(keyword in user_input for keyword in info['keywords']):
+        """Optimized symptom checking with pre-compiled keywords"""
+        input_words = set(user_input.lower().split())
+        
+        # Fast matching using set intersection
+        for symptom, keyword_set in self.compiled_symptoms.items():
+            if keyword_set.intersection(input_words) or any(keyword in user_input for keyword in keyword_set):
+                info = SYMPTOM_DATABASE[symptom]
                 response = f"I understand you're experiencing {symptom}. "
                 response += info['description'] + " "
                 
